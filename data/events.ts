@@ -1,4 +1,5 @@
 import { savedAvatarUrl } from "./avatars";
+import { DECEMBER_2026_RSVPS } from "./december-2026-rsvps";
 
 export type Speaker = {
   name: string;
@@ -8,6 +9,8 @@ export type Speaker = {
   projectName?: string;
   /** Link to the project they demoed */
   projectUrl?: string;
+  /** Public work to explore while the exact scheduled demo is unconfirmed. */
+  relatedWork?: { name: string; url: string };
   /**
    * Optional manual override for the project card image. When omitted, the
    * project's own Open Graph image is fetched automatically via /api/og.
@@ -27,8 +30,10 @@ export type DemoEvent = {
   registrationUrl?: string;
   /** False until the host confirms a pending venue booking. */
   venueConfirmed?: boolean;
-  /** Upcoming events show a call-to-action instead of the lineup. */
+  /** Upcoming events publish scheduled demos and RSVPs in the People tab. */
   upcoming?: boolean;
+  /** Names from a pre-event RSVP snapshot. Check-ins remain in the guest history. */
+  rsvpNames?: readonly string[];
   /** Shown on the event's Lineup card — format, the why of the event, etc.
    * One paragraph per array entry. */
   description?: string[];
@@ -453,7 +458,41 @@ export const EVENTS: DemoEvent[] = [
       "Double Diamond x Designers & Machines. Thursday, December 10 in Chinatown, New York.",
       "The exact address is shared with approved guests on Luma.",
     ],
-    speakers: [],
+    rsvpNames: DECEMBER_2026_RSVPS,
+    speakers: [
+      {
+        name: "Chase Goulet",
+        handle: "chase_goulet",
+        relatedWork: { name: "Design at Rogo", url: "https://design.rogo.com/" },
+      },
+      {
+        name: "Rayouf Alhumedhi",
+        handle: "thisisrayouf",
+        relatedWork: { name: "Taste Labs", url: "https://tastelabs.com/" },
+      },
+      {
+        name: "Jordan Singer",
+        handle: "jsngr",
+        projectName: "Mainframe",
+        projectUrl: "https://mainframe.app/",
+      },
+      {
+        name: "Joseph Zhang",
+        handle: "josephhhhz",
+        projectName: "Devin’s new brand",
+        projectUrl: "https://devin.ai/brand",
+      },
+      {
+        name: "Jess Yin",
+        handle: "itsjessyin",
+        relatedWork: { name: "Send Him GTA Missions", url: "https://dangertesting.com/apps/gta-6-missions" },
+      },
+      {
+        name: "Los Touré",
+        handle: "downloadlos",
+        relatedWork: { name: "Danger Testing", url: "https://dangertesting.com/" },
+      },
+    ],
   },
 ];
 
