@@ -18,6 +18,12 @@ export type Speaker = {
   projectImage?: string;
 };
 
+export type RsvpGuest = {
+  name: string;
+  handle?: string | null;
+  avatar?: string;
+};
+
 export type DemoEvent = {
   id: string;
   title: string;
@@ -33,7 +39,7 @@ export type DemoEvent = {
   /** Upcoming events publish scheduled demos and RSVPs in the People tab. */
   upcoming?: boolean;
   /** Names from a pre-event RSVP snapshot. Check-ins remain in the guest history. */
-  rsvpNames?: readonly string[];
+  rsvps?: readonly RsvpGuest[];
   /** Shown on the event's Lineup card — format, the why of the event, etc.
    * One paragraph per array entry. */
   description?: string[];
@@ -458,39 +464,45 @@ export const EVENTS: DemoEvent[] = [
       "Double Diamond x Designers & Machines. Thursday, December 10 in Chinatown, New York.",
       "The exact address is shared with approved guests on Luma.",
     ],
-    rsvpNames: DECEMBER_2026_RSVPS,
+    rsvps: DECEMBER_2026_RSVPS,
     speakers: [
       {
         name: "Chase Goulet",
         handle: "chase_goulet",
         relatedWork: { name: "Design at Rogo", url: "https://design.rogo.com/" },
+        projectImage: "/projects/dec-2026-rogo.webp",
       },
       {
         name: "Rayouf Alhumedhi",
         handle: "thisisrayouf",
         relatedWork: { name: "Taste Labs", url: "https://tastelabs.com/" },
+        projectImage: "/projects/dec-2026-taste-labs.webp",
       },
       {
         name: "Jordan Singer",
         handle: "jsngr",
         projectName: "Mainframe",
         projectUrl: "https://mainframe.app/",
+        projectImage: "/projects/dec-2026-mainframe.webp",
       },
       {
         name: "Joseph Zhang",
         handle: "josephhhhz",
         projectName: "Devin’s new brand",
         projectUrl: "https://devin.ai/brand",
+        projectImage: "/projects/dec-2026-devin-brand.webp",
       },
       {
         name: "Jess Yin",
         handle: "itsjessyin",
         relatedWork: { name: "Send Him GTA Missions", url: "https://dangertesting.com/apps/gta-6-missions" },
+        projectImage: "/projects/dec-2026-gta-missions.webp",
       },
       {
         name: "Los Touré",
         handle: "downloadlos",
         relatedWork: { name: "Danger Testing", url: "https://dangertesting.com/" },
+        projectImage: "/projects/dec-2026-danger-testing.webp",
       },
     ],
   },
