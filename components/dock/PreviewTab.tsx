@@ -5,7 +5,7 @@ import Image from "next/image";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipGroup } from "@/components/ui/tooltip";
-import { EVENTS, projectImageUrl } from "@/data/events";
+import { EVENTS, projectImageUrl, type DemoEvent } from "@/data/events";
 import { ATTENDEES } from "@/data/people";
 import { Tweet } from "react-tweet";
 import type { TabId } from "./BottomDock";
@@ -99,6 +99,76 @@ function AttendeeGrid({ eventId }: { eventId: string }) {
   );
 }
 
+function UpcomingEdition({ event, onJoin }: { event: DemoEvent; onJoin: () => void }) {
+  const hasLineup = event.speakers.length > 0;
+  const roster = event.rsvpNames ?? [];
+
+  return (
+    <div className={hasLineup || roster.length > 0 ? "flex flex-col gap-7 pb-24" : "flex h-full flex-col justify-center pb-20"}>
+      <div className="flex flex-col items-center gap-3 text-center">
+        {event.description?.map((paragraph) => (
+          <p key={paragraph} className="max-w-[260px] text-sm leading-relaxed text-[#EDEAE6]">
+            {paragraph}
+          </p>
+        ))}
+        {!hasLineup && (
+          <>
+            <p className="max-w-[220px] text-sm leading-relaxed text-[#A5A19D]">
+              The lineup isn&apos;t announced yet. Want to show what
+              you&apos;ve been making with machines?
+            </p>
+            <button
+              type="button"
+              onClick={onJoin}
+              className="text-sm font-medium text-[#A5A19D] underline underline-offset-4 transition-colors hover:text-white"
+            >
+              Demo at the next dinner
+            </button>
+          </>
+        )}
+      </div>
+      {hasLineup && (
+        <section aria-labelledby="scheduled-demos" className="space-y-2">
+          <h3 id="scheduled-demos" className="text-sm font-medium text-white">Scheduled demos</h3>
+          <ul className="divide-y divide-white/10 rounded-xl bg-white/[0.05] px-3">
+            {event.speakers.map(({ name, handle, projectName, projectUrl, relatedWork }) => (
+              <li key={handle} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2.5 text-sm">
+                <a href={`https://x.com/${handle}`} target="_blank" rel="noopener noreferrer" className="text-[#EDEAE6] hover:underline">
+                  {name}
+                </a>
+                {projectUrl ? (
+                  <a href={projectUrl} target="_blank" rel="noopener noreferrer" className="text-[#A5A19D] underline underline-offset-4 hover:text-white">
+                    {projectName ?? "Project"}
+                  </a>
+                ) : projectName ? (
+                  <span className="text-[#A5A19D]">{projectName}</span>
+                ) : relatedWork && (
+                  <span className="text-xs text-[#A5A19D]">
+                    Related work{" "}
+                    <a href={relatedWork.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+                      {relatedWork.name}
+                    </a>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {roster.length > 0 && (
+        <section aria-labelledby="event-rsvps" className="space-y-3">
+          <h3 id="event-rsvps" className="text-sm font-medium text-white">
+            Going on Luma ({roster.length})
+          </h3>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-sm text-[#EDEAE6]">
+            {roster.map((name) => <li key={name}>{name}</li>)}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className="size-4" aria-hidden>
@@ -118,15 +188,11 @@ export default function PreviewTab({
 }: {
   onNavigate: (tab: TabId) => void;
 }) {
-  // Start on the latest past event with an announced lineup — the upcoming
-  // month is one click forward.
-  const defaultIndex = React.useMemo(() => {
-    const idx = EVENTS.findLastIndex(
-      (e) => !e.upcoming && e.speakers.length > 0
-    );
-    return idx === -1 ? EVENTS.length - 1 : idx;
-  }, []);
-  const [index, setIndex] = React.useState(defaultIndex);
+  // Open the latest edition with a published lineup or RSVP roster.
+  const defaultIndex = EVENTS.findLastIndex(
+    (event) => event.speakers.length > 0 || Boolean(event.rsvpNames?.length)
+  );
+  const [index, setIndex] = React.useState(defaultIndex === -1 ? EVENTS.length - 1 : defaultIndex);
   const event = EVENTS[index];
   const contentRef = React.useRef<HTMLDivElement>(null);
   const changeMonth = React.useCallback((direction: -1 | 1) => {
@@ -284,27 +350,7 @@ export default function PreviewTab({
         viewportClassName="dock-scroll-viewport overflow-x-hidden px-5 [&>div]:h-full"
       >
         {event.upcoming ? (
-          <div className="flex h-full flex-col items-center justify-center gap-4 pb-20 text-center">
-            {event.description?.map((paragraph) => (
-              <p
-                key={paragraph}
-                className="max-w-[240px] text-sm leading-relaxed text-[#EDEAE6]"
-              >
-                {paragraph}
-              </p>
-            ))}
-            <p className="max-w-[220px] text-sm leading-relaxed text-[#A5A19D]">
-              The lineup isn&apos;t announced yet. Want to show what
-              you&apos;ve been making with machines?
-            </p>
-            <button
-              type="button"
-              onClick={() => onNavigate("join")}
-              className="text-sm font-medium text-[#A5A19D] underline underline-offset-4 transition-colors hover:text-white"
-            >
-              Demo at the next dinner
-            </button>
-          </div>
+          <UpcomingEdition event={event} onJoin={() => onNavigate("join")} />
         ) : (
           <div className="flex flex-col gap-9 pb-24">
             {/* Data order, not like order — resorting after likes load made
