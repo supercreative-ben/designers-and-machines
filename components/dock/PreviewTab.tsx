@@ -5,7 +5,7 @@ import Image from "next/image";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipGroup } from "@/components/ui/tooltip";
-import { EVENTS, projectImageUrl, type DemoEvent } from "@/data/events";
+import { EVENTS, projectImageUrl, type DemoEvent, type RsvpGuest, type Speaker } from "@/data/events";
 import { ATTENDEES } from "@/data/people";
 import { Tweet } from "react-tweet";
 import type { TabId } from "./BottomDock";
@@ -52,18 +52,13 @@ function LikeButton({
   );
 }
 
-/** Tight grid of everyone who came to this month's dinner. */
-function AttendeeGrid({ eventId }: { eventId: string }) {
-  const attendees = React.useMemo(
-    () => ATTENDEES.filter((a) => a.editions.includes(eventId)),
-    [eventId]
-  );
+function AttendeeGrid({ attendees }: { attendees: readonly RsvpGuest[] }) {
   if (attendees.length === 0) return null;
   const triggerClassName =
     "group relative flex justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDEAE6]";
   return (
     <TooltipGroup>
-      <div className="grid grid-cols-6 gap-x-2 gap-y-2.5">
+      <ul className="grid grid-cols-6 gap-x-2 gap-y-2.5">
         {attendees.map((person) => {
           const face = (
             <ProfileAvatar
@@ -75,33 +70,106 @@ function AttendeeGrid({ eventId }: { eventId: string }) {
             />
           );
           return (
-            <Tooltip key={person.handle ?? person.name} content={person.name}>
-              {person.handle ? (
-                <a
-                  href={`https://x.com/${person.handle}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={person.name}
-                  className={triggerClassName}
-                >
-                  {face}
-                </a>
-              ) : (
-                <span tabIndex={0} aria-label={person.name} className={triggerClassName}>
-                  {face}
-                </span>
-              )}
-            </Tooltip>
+            <li key={`${person.name}/${person.handle ?? ""}`}>
+              <Tooltip content={person.name}>
+                {person.handle ? (
+                  <a
+                    href={`https://x.com/${person.handle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={person.name}
+                    className={triggerClassName}
+                  >
+                    {face}
+                  </a>
+                ) : (
+                  <span tabIndex={0} aria-label={person.name} className={triggerClassName}>
+                    {face}
+                  </span>
+                )}
+              </Tooltip>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </TooltipGroup>
   );
 }
 
-function UpcomingEdition({ event, onJoin }: { event: DemoEvent; onJoin: () => void }) {
+function SpeakerCard({
+  speaker, count, liked, onToggle,
+}: {
+  speaker: Speaker;
+  count: number;
+  liked: boolean;
+  onToggle: () => void;
+}) {
+  const related = speaker.projectUrl ? undefined : speaker.relatedWork;
+  const url = speaker.projectUrl ?? related?.url;
+  const title = speaker.projectName ?? related?.name;
+  const image = projectImageUrl({ ...speaker, projectUrl: url });
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <a
+          href={`https://x.com/${speaker.handle}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex min-w-0 items-center gap-3"
+        >
+          <ProfileAvatar name={speaker.name} handle={speaker.handle} size={34} />
+          <div className="min-w-0">
+            <div className="truncate text-sm font-medium text-white">{speaker.name}</div>
+            <div className="truncate text-[13px] text-[#A5A19D] transition-colors group-hover:text-white">
+              @{speaker.handle}
+            </div>
+          </div>
+        </a>
+        <LikeButton count={count} liked={liked} onToggle={onToggle} />
+      </div>
+      {url ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block overflow-hidden rounded-xl bg-[#55524F] transition-opacity hover:opacity-90"
+        >
+          {image ? (
+            <Image
+              src={image}
+              alt={title ?? `${speaker.name}'s project`}
+              width={560}
+              height={344}
+              loading="lazy"
+              className="h-[172px] w-full object-cover"
+            />
+          ) : (
+            <div className="h-[172px] w-full" />
+          )}
+          {title && (
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 px-3 py-2">
+              <p className="text-sm font-medium text-[#EDEAE6]">{title}</p>
+              {related && <span className="text-xs text-[#D8D5D1]">Related work</span>}
+            </div>
+          )}
+        </a>
+      ) : title && (
+        <p className="text-sm font-medium text-[#EDEAE6]">{title}</p>
+      )}
+    </div>
+  );
+}
+
+function UpcomingEdition({
+  event, speakerCards, onJoin,
+}: {
+  event: DemoEvent;
+  speakerCards: React.ReactNode;
+  onJoin: () => void;
+}) {
   const hasLineup = event.speakers.length > 0;
-  const roster = event.rsvpNames ?? [];
+  const roster = event.rsvps ?? [];
 
   return (
     <div className={hasLineup || roster.length > 0 ? "flex flex-col gap-7 pb-24" : "flex h-full flex-col justify-center pb-20"}>
@@ -130,29 +198,7 @@ function UpcomingEdition({ event, onJoin }: { event: DemoEvent; onJoin: () => vo
       {hasLineup && (
         <section aria-labelledby="scheduled-demos" className="space-y-2">
           <h3 id="scheduled-demos" className="text-sm font-medium text-white">Scheduled demos</h3>
-          <ul className="divide-y divide-white/10 rounded-xl bg-white/[0.05] px-3">
-            {event.speakers.map(({ name, handle, projectName, projectUrl, relatedWork }) => (
-              <li key={handle} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2.5 text-sm">
-                <a href={`https://x.com/${handle}`} target="_blank" rel="noopener noreferrer" className="text-[#EDEAE6] hover:underline">
-                  {name}
-                </a>
-                {projectUrl ? (
-                  <a href={projectUrl} target="_blank" rel="noopener noreferrer" className="text-[#A5A19D] underline underline-offset-4 hover:text-white">
-                    {projectName ?? "Project"}
-                  </a>
-                ) : projectName ? (
-                  <span className="text-[#A5A19D]">{projectName}</span>
-                ) : relatedWork && (
-                  <span className="text-xs text-[#A5A19D]">
-                    Related work{" "}
-                    <a href={relatedWork.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-                      {relatedWork.name}
-                    </a>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-9 pt-2">{speakerCards}</div>
         </section>
       )}
       {roster.length > 0 && (
@@ -160,9 +206,7 @@ function UpcomingEdition({ event, onJoin }: { event: DemoEvent; onJoin: () => vo
           <h3 id="event-rsvps" className="text-sm font-medium text-white">
             Going on Luma ({roster.length})
           </h3>
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-sm text-[#EDEAE6]">
-            {roster.map((name) => <li key={name}>{name}</li>)}
-          </ul>
+          <AttendeeGrid attendees={roster} />
         </section>
       )}
     </div>
@@ -190,7 +234,7 @@ export default function PreviewTab({
 }) {
   // Open the latest edition with a published lineup or RSVP roster.
   const defaultIndex = EVENTS.findLastIndex(
-    (event) => event.speakers.length > 0 || Boolean(event.rsvpNames?.length)
+    (event) => event.speakers.length > 0 || Boolean(event.rsvps?.length)
   );
   const [index, setIndex] = React.useState(defaultIndex === -1 ? EVENTS.length - 1 : defaultIndex);
   const event = EVENTS[index];
@@ -294,6 +338,20 @@ export default function PreviewTab({
       .catch(() => {});
   };
 
+  // Retain the program order when the like counts arrive.
+  const speakerCards = event.speakers.map((speaker) => {
+    const likeKey = `${event.id}/${speaker.handle}`;
+    return (
+      <SpeakerCard
+        key={speaker.handle}
+        speaker={speaker}
+        count={likes.counts[likeKey] ?? 1}
+        liked={likes.liked.has(likeKey)}
+        onToggle={() => toggleLike(likeKey)}
+      />
+    );
+  });
+
   // Same round button style as the card's close button
   const navButtonClass =
     "flex size-9 items-center justify-center rounded-full bg-white/[0.06] text-[#A5A19D] transition-colors enabled:hover:text-white disabled:opacity-40";
@@ -350,73 +408,10 @@ export default function PreviewTab({
         viewportClassName="dock-scroll-viewport overflow-x-hidden px-5 [&>div]:h-full"
       >
         {event.upcoming ? (
-          <UpcomingEdition event={event} onJoin={() => onNavigate("join")} />
+          <UpcomingEdition event={event} speakerCards={speakerCards} onJoin={() => onNavigate("join")} />
         ) : (
           <div className="flex flex-col gap-9 pb-24">
-            {/* Data order, not like order — resorting after likes load made
-                the cards jump around. */}
-            {event.speakers.map((speaker) => {
-              const projectImage = projectImageUrl(speaker);
-              const likeKey = `${event.id}/${speaker.handle}`;
-              return (
-              <div key={speaker.handle} className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-3">
-                  <a
-                    href={`https://x.com/${speaker.handle}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex min-w-0 items-center gap-3"
-                  >
-                    <ProfileAvatar name={speaker.name} handle={speaker.handle} size={34} />
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-white">
-                        {speaker.name}
-                      </div>
-                      <div className="truncate text-[13px] text-[#A5A19D] transition-colors group-hover:text-white">
-                        @{speaker.handle}
-                      </div>
-                    </div>
-                  </a>
-                  <LikeButton
-                    count={likes.counts[likeKey] ?? 1}
-                    liked={likes.liked.has(likeKey)}
-                    onToggle={() => toggleLike(likeKey)}
-                  />
-                </div>
-                {speaker.projectUrl && (
-                  <a
-                    href={speaker.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block overflow-hidden rounded-xl bg-[#55524F] transition-opacity hover:opacity-90"
-                  >
-                    {projectImage ? (
-                      <Image
-                        src={projectImage}
-                        alt={speaker.projectName ?? `${speaker.name}'s project`}
-                        width={560}
-                        height={344}
-                        loading="lazy"
-                        className="h-[172px] w-full object-cover"
-                      />
-                    ) : (
-                      <div className="h-[172px] w-full" />
-                    )}
-                    {speaker.projectName && (
-                      <p className="px-3 py-2 text-sm font-medium text-[#EDEAE6]">
-                        {speaker.projectName}
-                      </p>
-                    )}
-                  </a>
-                )}
-                {!speaker.projectUrl && speaker.projectName && (
-                  <p className="text-sm font-medium text-[#EDEAE6]">
-                    {speaker.projectName}
-                  </p>
-                )}
-              </div>
-              );
-            })}
+            {speakerCards}
 
             {/* Testimonials from X about this dinner, rendered by react-tweet
                 via our cached /api/tweet. Sit under the lineup so they read
@@ -438,7 +433,7 @@ export default function PreviewTab({
               </div>
             )}
 
-            <AttendeeGrid eventId={event.id} />
+            <AttendeeGrid attendees={ATTENDEES.filter((person) => person.editions.includes(event.id))} />
 
             {/* Featured photo from the dinner itself */}
             {event.featuredImage && (
