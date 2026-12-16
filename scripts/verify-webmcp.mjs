@@ -27,30 +27,30 @@ const load = loader();
 const directory = load("lib/webmcp/directory.ts");
 const { DIRECTORY_TOOLS } = load("lib/webmcp/tools.ts");
 const { getModelContext, registerDirectoryTools } = load("lib/webmcp/register.ts");
-const today = new Date("2026-11-20T12:00:00-08:00");
+const today = new Date("2026-12-16T12:00:00-08:00");
 
 async function call(name, args) {
   const result = await DIRECTORY_TOOLS.find((tool) => tool.name === name).execute(args);
   return { ...result, data: JSON.parse(result.content[0].text) };
 }
 
-test("December registration and New York schedule agree without inventing a roster or venue booking", () => {
+test("January registration and SF schedule agree without inventing a roster or venue booking", () => {
   const result = directory.listEvents({ status: "upcoming" }, today);
   assert.equal(result.total, 1);
-  const december = result.items[0];
-  assert.equal(december.id, "2026-12");
-  assert.equal(december.date, "2026-12-10");
-  assert.equal(december.startsAt, "2026-12-10T18:00:00-05:00");
-  assert.equal(december.endsAt, "2026-12-10T23:00:00-05:00");
-  assert.equal(december.timeZone, "America/New_York");
-  assert.equal(december.venueConfirmed, null);
-  assert.equal(december.venue, "Chinatown, New York");
-  assert.equal(december.publishedAttendeeCount, null);
-  assert.equal(december.publishedDemoCount, null);
+  const january = result.items[0];
+  assert.equal(january.id, "2027-01");
+  assert.equal(january.date, "2027-01-28");
+  assert.equal(january.startsAt, "2027-01-28T18:30:00-08:00");
+  assert.equal(january.endsAt, "2027-01-28T21:30:00-08:00");
+  assert.equal(january.timeZone, "America/Los_Angeles");
+  assert.equal(january.venueConfirmed, false);
+  assert.equal(january.venue, "Hosted at SPC");
+  assert.equal(january.publishedAttendeeCount, null);
+  assert.equal(january.publishedDemoCount, null);
   const { LUMA_EVENT_SLUG, LUMA_EMBED_URL } = load("data/site.ts");
-  assert.equal(december.registrationUrl, `https://luma.com/${LUMA_EVENT_SLUG}`);
-  assert.equal(LUMA_EMBED_URL, "https://luma.com/embed/event/evt-DqfX20u6kHQiNfP/simple");
-  assert.equal(directory.listEvents({ status: "past" }, today).total, 8);
+  assert.equal(january.registrationUrl, `https://luma.com/${LUMA_EVENT_SLUG}`);
+  assert.equal(LUMA_EMBED_URL, "https://luma.com/embed/event/evt-39lO2qdrqbg9JR8/simple");
+  assert.equal(directory.listEvents({ status: "past" }, today).total, 9);
   assert.equal(directory.getEvent("2026-03", today).date, null);
 });
 
