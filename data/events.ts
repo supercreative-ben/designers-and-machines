@@ -459,6 +459,8 @@ export const EVENTS: DemoEvent[] = [
     timeZone: "America/New_York",
     registrationUrl: "https://luma.com/double-diamond-dec-2026",
     venue: "Chinatown, New York",
+    // Keep until the day-after update replaces the scheduled lineup and
+    // RSVPs with actual demos and check-ins.
     upcoming: true,
     description: [
       "Double Diamond x Designers & Machines. Thursday, December 10 in Chinatown, New York.",
@@ -505,6 +507,24 @@ export const EVENTS: DemoEvent[] = [
         projectImage: "/projects/dec-2026-danger-testing.webp",
       },
     ],
+  },
+  {
+    id: "2027-01",
+    title: "January 2027",
+    date: "2027-01-28",
+    startsAt: "2027-01-28T18:30:00-08:00",
+    endsAt: "2027-01-28T21:30:00-08:00",
+    timeZone: "America/Los_Angeles",
+    registrationUrl: "https://luma.com/08lh098x",
+    // SPC booking not yet confirmed by Ben; see EVENT-RUNBOOK.md.
+    venue: "Hosted at SPC",
+    venueConfirmed: false,
+    upcoming: true,
+    description: [
+      "Thursday, January 28. Demos, then dinner.",
+      "Check-in at 6:30 p.m. Doors close at 7:00 p.m. All times Pacific.",
+    ],
+    speakers: [],
   },
 ];
 

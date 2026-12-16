@@ -517,7 +517,7 @@ export default function Hero() {
           A monthly dinner where 5 designers demo what they&apos;re
           building with AI. 5 min each.
           <br />
-          Next event Thu Dec 10th in NYC{" "}
+          Next event Thu Jan 28th in SF{" "}
           <span className="inline-flex items-center whitespace-nowrap align-middle">
             <span>(</span>
             <RotatingAvatar />

@@ -7,8 +7,9 @@ Edition-specific details below reflect that session; confirm pending items befor
 ## 1. Event overview
 
 - **Latest completed event:** Designers & Machines, **November 19, 2026**, confirmed completed by the host on November 20. Public recap includes 28 participants (27 check-ins plus Micka's confirmed attendance) and four actual demos.
-- **Next event:** Double Diamond x Designers & Machines, **December 10, 2026**, 6–11 p.m. Eastern in **Chinatown, New York**. [Registration](https://luma.com/double-diamond-dec-2026), event ID `evt-DqfX20u6kHQiNfP`.
-- **Next venue:** Chinatown, New York; the Luma listing shares the exact address with approved guests. TODO: record the confirmed venue and organizer entrance instructions. SPC was confirmed for October and November in San Francisco; do not carry that venue into December.
+- **Most recent event:** Double Diamond x Designers & Machines, **December 10, 2026**, Chinatown, New York. The site still shows its scheduled lineup and Luma RSVPs; its day-after update (check-ins, actual demos, recap tweets) is TODO, with questions out to Ben.
+- **Next event:** Designers & Machines January 2027, **Thursday, January 28, 2027**, 6:30–9:30 p.m. Pacific in **San Francisco**. [Registration](https://luma.com/08lh098x), event ID `evt-39lO2qdrqbg9JR8`.
+- **Next venue:** SPC, San Francisco. TODO: Ben to confirm the SPC booking for January 28.
 - **Preferred recurring venue:** Ideally, every edition runs at **SPC** to streamline organization. **Ben is the best person to book SPC; talk to Natalie for venue coordination.** Confirm each booking. Other companies have offered space before; add the supplied list here when available (not yet received in this handoff).
 - **Capacity:** Room for **50 attendees**, approximately **300 on the waitlist** in the onboarding notes. Fifty is a ceiling, not a target to fill at any cost. A smaller, inspiring group is better than a larger group with a lower bar. The exclusivity is part of the pitch — people should feel privileged to be in the room.
 - **Framing:** "We're at a unique time where designers build the machines and the machines influence the designers back — we're inventing the future here, together." The event is an invitation to explore that future.
@@ -137,12 +138,19 @@ Organizer's opening:
 - Host has no recap tweets or new featured photo selected yet. Proceed without new recap features for now; add them when supplied.
 - Beethoven's recap card uses the video's official YouTube thumbnail saved in `public/projects/`; fetching its YouTube preview through the image proxy failed on Vercel even though it worked locally.
 
-### December 10 — upcoming, New York
+### December 10 — completed, New York
 
 - Host supplied the date, Chinatown location, and [registration link](https://luma.com/double-diamond-dec-2026). Luma verified November 20: **Double Diamond x Designers & Machines**, Thursday, December 10, 2026, **6–11 p.m. America/New_York** (EST, UTC−05:00), event ID `evt-DqfX20u6kHQiNfP`.
 - This edition uses Luma's schedule: arrivals, happy hour, and DJ from 6–7:15 p.m.; doors close at 7:15 p.m.; demos from 7:15–8:15 p.m.; open hang, drinks, and DJ from 8:45–11 p.m. These times are specific to the New York collaboration, replacing the standard SF attendee schedule for this edition.
 - Public location: **Chinatown, New York**. The exact address is visible to approved guests only. TODO: confirm the venue booking, setup access, and entrance instructions with the local hosts.
-- Homepage date, Join embed, registration link, spots-counter slug, and public event directory point to December. November is the default completed recap.
+- The event has happened, but December keeps `upcoming: true` so its scheduled lineup and RSVPs are not published as actual demos or attendance; the public directory already lists it as past by its end time. TODO: run the day-after update with the Luma check-in CSV, the actual demos, and any recap tweets (questions sent to Ben December 16), then clear the flag.
+
+### January 28, 2027 — upcoming
+
+- Host supplied the [registration link](https://luma.com/08lh098x) on December 16. Luma verified the same day: **Designers & Machines January 2027**, Thursday, January 28, 2027, **6:30–9:30 p.m. America/Los_Angeles** (PST, UTC−08:00), event ID `evt-39lO2qdrqbg9JR8`. The host first said "Thu Jan 29", but January 29, 2027 is a Friday; the host confirmed Thursday, January 28.
+- Venue: **SPC**, San Francisco, `venueConfirmed: false`. TODO: Ben to confirm the SPC booking, then set `venueConfirmed: true` in `data/events.ts`, and check the Luma location and entrance instructions.
+- Standard SF schedule applies: setup 5:00 p.m., check-in 6:30 p.m., doors close 7:00 p.m.
+- Homepage date, Join embed, spots-counter slug, and public event directory point to January.
 
 ### Selecting speakers
 
@@ -260,3 +268,5 @@ The current `upcoming` flag shows a call-to-action in place of the lineup. Check
 - [x] Confirm October's seven actual demo givers and projects for the recap (host confirmed October 30, including Ben's Temple correction).
 - [x] Add Stefan's October demo URL (host supplied October 30).
 - [x] Confirm November's four actual demos and merge its 27 checked-in guests.
+- [ ] Confirm the SPC booking for January 28, 2027 (Ben books; coordinate with Natalie).
+- [ ] Run December's day-after update (check-ins, actual demos, recap tweets).
